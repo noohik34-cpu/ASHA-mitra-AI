@@ -1,106 +1,161 @@
 from pathlib import Path
+from datetime import datetime, timezone
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import router as api_router
+from app.api.routes import router as chat_router
 
 
-# Initialize FastAPI application
+# ---------------------------------
+# PROJECT CONFIGURATION
+# ---------------------------------
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE_DIR = PROJECT_ROOT / "templates"
+STATIC_DIR = PROJECT_ROOT / "static"
+
+TEMPLATE_DIR.mkdir(exist_ok=True)
+STATIC_DIR.mkdir(exist_ok=True)
+
+
+# ---------------------------------
+# FASTAPI APPLICATION
+# ---------------------------------
+
 app = FastAPI(
     title="ASHA Mitra AI",
-    description="Multilingual Healthcare Field Assistant",
+    description="Multilingual AI Healthcare Assistant",
     version="1.0.0"
 )
 
-# Project directory
-BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Register chat API routes
-app.include_router(api_router)
+# ---------------------------------
+# CORS CONFIGURATION
+# ---------------------------------
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
-# Homepage
-@app.get("/", response_class=HTMLResponse)
+# ---------------------------------
+# STATIC FILES
+# ---------------------------------
+
+app.mount(
+    "/static",
+    StaticFiles(directory=str(STATIC_DIR)),
+    name="static"
+)
+
+
+# ---------------------------------
+# SUPPORTED LANGUAGES
+# ---------------------------------
+
+LANGUAGES = [
+    {"code": "as-IN", "name": "Assamese"},
+    {"code": "bn-IN", "name": "Bengali"},
+    {"code": "brx-IN", "name": "Bodo"},
+    {"code": "doi-IN", "name": "Dogri"},
+    {"code": "en-IN", "name": "English"},
+    {"code": "gu-IN", "name": "Gujarati"},
+    {"code": "hi-IN", "name": "Hindi"},
+    {"code": "kn-IN", "name": "Kannada"},
+    {"code": "ks-IN", "name": "Kashmiri"},
+    {"code": "kok-IN", "name": "Konkani"},
+    {"code": "mai-IN", "name": "Maithili"},
+    {"code": "ml-IN", "name": "Malayalam"},
+    {"code": "mni-IN", "name": "Manipuri"},
+    {"code": "mr-IN", "name": "Marathi"},
+    {"code": "ne-IN", "name": "Nepali"},
+    {"code": "or-IN", "name": "Odia"},
+    {"code": "pa-IN", "name": "Punjabi"},
+    {"code": "sa-IN", "name": "Sanskrit"},
+    {"code": "sat-IN", "name": "Santali"},
+    {"code": "sd-IN", "name": "Sindhi"},
+    {"code": "ta-IN", "name": "Tamil"},
+    {"code": "te-IN", "name": "Telugu"},
+    {"code": "ur-IN", "name": "Urdu"},
+]
+
+
+# ---------------------------------
+# HOME DASHBOARD
+# ---------------------------------
+
+@app.get("/")
 async def home():
 
-    html_file = BASE_DIR / "templates" / "index.html"
+    index_file = TEMPLATE_DIR / "index.html"
 
-    if not html_file.exists():
-        return HTMLResponse(
-            content="<h1>ASHA Mitra AI</h1><p>index.html not found</p>",
-            status_code=404
+    if not index_file.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="templates/index.html not found"
         )
 
-    return HTMLResponse(
-        content=html_file.read_text(encoding="utf-8")
-    )
+    return FileResponse(index_file)
 
 
-# Health check API
+# ---------------------------------
+# HEALTH CHECK
+# ---------------------------------
 @app.get("/health")
+@app.get("/api/health")
 async def health():
 
     return {
-        "status": "healthy",
-        "application": "ASHA Mitra AI",
-        "version": "1.0.0"
+        "status": "online",
+        "project": "ASHA Mitra AI",
+        "version": "1.0.0",
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
-# Application information
-@app.get("/api/info")
-async def app_info():
+# ---------------------------------
+# LANGUAGE API
+# ---------------------------------
+
+@app.get("/api/languages")
+async def get_languages():
 
     return {
-        "name": "ASHA Mitra AI",
-        "description": "Multilingual Healthcare Field Assistant",
-        "supported_languages": [
-            "Hindi",
-            "English",
-            "Assamese",
-            "Bengali",
-            "Bodo",
-            "Dogri",
-            "Gujarati",
-            "Kannada",
-            "Kashmiri",
-            "Konkani",
-            "Maithili",
-            "Malayalam",
-            "Manipuri",
-            "Marathi",
-            "Nepali",
-            "Odia",
-            "Punjabi",
-            "Sanskrit",
-            "Santali",
-            "Sindhi",
-            "Tamil",
-            "Telugu",
-            "Urdu"
-        ]
+        "total": len(LANGUAGES),
+        "languages": LANGUAGES
     }
 
 
-# Welcome endpoint
-@app.get("/api/welcome")
-async def welcome():
+# ---------------------------------
+# API STATUS
+# ---------------------------------
+
+@app.get("/api")
+async def api_status():
 
     return {
-        "message": "Welcome to ASHA Mitra AI!",
-        "status": "Running"
+        "project": "ASHA Mitra AI",
+        "message": "Backend is running",
+        "documentation": "/docs"
     }
 
 
-# Global error handler
-@app.exception_handler(Exception)
-async def global_exception_handler(request, exc):
+# ---------------------------------
+# SARVAM AI CHAT ROUTER
+# ---------------------------------
 
-    return JSONResponse(
-        status_code=500,
-        content={
-            "success": False,
-            "error": "Internal server error"
-        }
-    )
+app.include_router(chat_router)
+
+
+# ---------------------------------
+# RUN SERVER
+# ---------------------------------
+
+# uvicorn app.main:app --reload
