@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASHA Mitra AI | Healthcare Assistant</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172554;
+}
+
+.header {
+    background: linear-gradient(120deg,#064e9b,#1d4ed8);
+    color: white;
+    text-align: center;
+    padding: 28px 15px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin: 0 0 10px;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.07);
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 8px;
+}
+
+select, textarea, input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 16px;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 12px;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: #047857;
+    color: white;
+}
+
+.secondary {
+    background: #075985;
+    color: white;
+}
+
+.danger {
+    background: #dc2626;
+    color: white;
+}
+
+.clear {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.mic {
+    display: block;
+    margin: 25px auto 12px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #047857;
+    color: white;
+    font-size: 38px;
+}
+
+.mic.listening {
+    background: #dc2626;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    50% { transform: scale(1.08); }
+}
+
+.status {
+    text-align: center;
+    color: #475569;
+    margin: 15px 0;
+    min-height: 24px;
+}
+
+.message {
+    background: #f1f5f9;
+    padding: 16px;
+    border-radius: 10px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    line-height: 1.7;
+}
+
+#conversation {
+    display: none;
+}
+
+.safety {
+    border-left: 4px solid #f59e0b;
+    background: #fffbeb;
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.6;
+    color: #78350f;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    body { padding: 10px; }
+    .card { padding: 17px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>🌿 ASHA Mitra AI</h1>
+    <p>Your Multilingual Healthcare Field Assistant</p>
+</header>
+
+<div class="container">
+
+    <!-- LANGUAGE SELECTION -->
+
+    <section class="card">
+
+        <h2>👋 Welcome, ASHA Worker!</h2>
+
+        <p>Speak naturally in your preferred Indian language.</p>
+
+        <label for="language">🌐 Select Your Language</label>
+
+        <select id="language">
+            <option value="hi-IN">Hindi (हिन्दी)</option>
+            <option value="en-IN">English</option>
+            <option value="bn-IN">Bengali (বাংলা)</option>
+            <option value="te-IN">Telugu (తెలుగు)</option>
+            <option value="mr-IN">Marathi (मराठी)</option>
+            <option value="ta-IN">Tamil (தமிழ்)</option>
+            <option value="gu-IN">Gujarati (ગુજરાતી)</option>
+            <option value="ur-IN">Urdu (اردو)</option>
+            <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+            <option value="or-IN">Odia (ଓଡ଼ିଆ)</option>
+            <option value="ml-IN">Malayalam (മലയാളം)</option>
+            <option value="pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="as-IN">Assamese (অসমীয়া)</option>
+            <option value="ks-IN">Kashmiri (कॉशुर)</option>
+            <option value="kok-IN">Konkani</option>
+            <option value="mni-IN">Manipuri (মৈতৈলোন্)</option>
+            <option value="ne-IN">Nepali</option>
+            <option value="sa-IN">Sanskrit (संस्कृतम्)</option>
+            <option value="sd-IN">Sindhi</option>
+            <option value="brx-IN">Bodo</option>
+            <option value="doi-IN">Dogri</option>
+            <option value="sat-IN">Santali</option>
+            <option value="mai-IN">Maithili</option>
+        </select>
+
+        <button class="mic" id="micButton"
+                onclick="startListening()">
+            🎙️
+        </button>
+
+        <div class="status" id="voiceStatus">
+            Press the microphone to start.
+        </div>
+
+        <button class="danger"
+                onclick="stopListening()">
+            Stop Listening
+        </button>
+
+    </section>
+
+    <!-- CHAT -->
+
+    <section class="card">
+
+        <h2>💬 Talk to ASHA Mitra</h2>
+
+        <label for="question">Or type your message</label>
+
+        <textarea id="question"
+            placeholder="Type your healthcare question..."></textarea>
+
+        <button class="primary"
+                id="sendButton"
+                onclick="sendMessage()">
+            Send Message ➤
+        </button>
+
+    </section>
+
+    <!-- CONVERSATION -->
+
+    <section class="card" id="conversation">
+
+        <h2>📝 Conversation</h2>
+
+        <b>You said:</b>
+
+        <div class="message" id="userMessage"></div>
+
+        <b>ASHA Mitra replied:</b>
+
+        <div class="message" id="latestResponse"></div>
+
+        <button class="secondary"
+                onclick="speakResponse()">
+            🔊 Speak Response
+        </button>
+
+        <button class="danger"
+                onclick="stopSpeech()">
+            ⏹ Stop Voice
+        </button>
+
+        <button class="clear"
+                onclick="clearConversation()">
+            Clear Conversation
+        </button>
+
+    </section>
+
+    <!-- SAFETY -->
+
+    <section class="card">
+
+        <h3>❤️ Healthcare Safety</h3>
+
+        <div class="safety">
+            ASHA Mitra provides healthcare information and
+            field-work assistance. It does not replace doctors
+            or emergency medical services.
+
+            For serious symptoms or emergencies, seek immediate
+            professional medical assistance.
+        </div>
+
+    </section>
+
+</div>
+
+<footer class="footer">
+    ASHA Mitra AI | Multilingual Healthcare Assistant
+</footer>
+
+<script>
+
+// LANGUAGE SETTINGS
+
+const language = document.getElementById("language");
+
+let currentAudio = null;
+let recognition = null;
+
+const supportedTTS = [
+    "hi-IN", "en-IN", "bn-IN", "te-IN",
+    "mr-IN", "ta-IN", "gu-IN", "kn-IN",
+    "ml-IN", "pa-IN", "od-IN"
+];
+
+// MICROPHONE
+
+function startListening() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Speech recognition is not supported. Please use Chrome.");
+        return;
+    }
+
+    stopListening();
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = language.value;
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    const mic = document.getElementById("micButton");
+    const status = document.getElementById("voiceStatus");
+
+    recognition.onstart = function() {
+        mic.classList.add("listening");
+        status.innerText = "🎙️ Listening... Speak now!";
+    };
+
+    recognition.onresult = function(event) {
+
+        const transcript =
+            event.results[0][0].transcript;
+
+        document.getElementById("question").value =
+            transcript;
+
+        status.innerText = "Voice captured successfully.";
+
+        sendMessage();
+    };
+
+    recognition.onerror = function(event) {
+        status.innerText =
+            "Microphone error: " + event.error;
+        mic.classList.remove("listening");
+    };
+
+    recognition.onend = function() {
+        mic.classList.remove("listening");
+        if (status.innerText.includes("Listening")) {
+            status.innerText = "Microphone stopped.";
+        }
+    };
+
+    recognition.start();
+}
+
+function stopListening() {
+    if (recognition) {
+        recognition.stop();
+        recognition = null;
+    }
+
+    document.getElementById("micButton")
+        .classList.remove("listening");
+}
+
+// SEND CHAT MESSAGE
+
+async function sendMessage() {
+
+    const input = document.getElementById("question");
+    const text = input.value.trim();
+
+    if (!text) {
+        alert("Please enter your question.");
+        return;
+    }
+
+    const button = document.getElementById("sendButton");
+
+    button.disabled = true;
+    button.innerText = "Processing...";
+
+    stopSpeech();
+
+    document.getElementById("conversation").style.display = "block";
+    document.getElementById("userMessage").innerText = text;
+    document.getElementById("latestResponse").innerText =
+        "ASHA Mitra is preparing your response...";
+
+    try {
+
+        const response = await fetch("/api/chat", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                message: text,
+                language: language.value
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Chat API error: " + response.status +
+                " " + await response.text()
+            );
+        }
+
+        const result = await response.json();
+
+        const answer =
+            result.response ||
+            result.answer ||
+            result.reply;
+
+        if (!answer) {
+            throw new Error("Backend returned no response text.");
+        }
+
+        document.getElementById("latestResponse")
+            .innerText = answer;
+
+        input.value = "";
+
+    } catch(error) {
+
+        console.error(error);
+
+        document.getElementById("latestResponse")
+            .innerText =
+            "Unable to connect to ASHA Mitra. " +
+            error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "Send Message ➤";
+    }
+}
+
+// SARVAM AI TEXT TO SPEECH
+
+async function speakResponse() {
+
+    const text = document.getElementById(
+        "latestResponse"
+    ).innerText;
+
+    if (!text.trim() ||
+        text.includes("Unable to connect") ||
+        text.includes("preparing your response")) {
+        alert("No response available to speak.");
+        return;
+    }
+
+    stopSpeech();
+
+    if (supportedTTS.includes(language.value)) {
+
+        try {
+
+            const response = await fetch("/api/tts", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    text: text,
+                    language: language.value
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            const audioBlob = await response.blob();
+
+            const audioURL = URL.createObjectURL(audioBlob);
+
+            currentAudio = new Audio(audioURL);
+
+            currentAudio.onended = function() {
+                URL.revokeObjectURL(audioURL);
+                currentAudio = null;
+            };
+
+            currentAudio.onerror = function() {
+                URL.revokeObjectURL(audioURL);
+                currentAudio = null;
+                alert("Audio playback failed.");
+            };
+
+            await currentAudio.play();
+
+            return;
+
+        } catch(error) {
+            console.error("Sarvam TTS:", error);
+        }
+    }
+
+    // BROWSER FALLBACK
+
+    if (!window.speechSynthesis) {
+        alert("Voice playback is not supported in this browser.");
+        return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.lang = language.value;
+
+    window.speechSynthesis.speak(utterance);
+}
+
+// STOP VOICE
+
+function stopSpeech() {
+
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+    }
+
+    if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+// CLEAR CONVERSATION
+
+function clearConversation() {
+
+    stopSpeech();
+
+    document.getElementById("question").value = "";
+
+    document.getElementById("userMessage").innerText = "";
+
+    document.getElementById("latestResponse").innerText = "";
+
+    document.getElementById("conversation").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
