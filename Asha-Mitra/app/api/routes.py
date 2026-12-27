@@ -1,8 +1,10 @@
 import os
+import io
 
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, UploadFile, File
-from pydantic import BaseModel
+from fastapi.encoders import jsonable_encoder
+from pydantic import BaseModel, Field
 from sarvamai import SarvamAI
 
 load_dotenv()
@@ -10,15 +12,10 @@ load_dotenv()
 router = APIRouter(prefix="/api", tags=["ASHA Mitra AI"])
 
 API_KEY = os.getenv("SARVAM_API_KEY")
-
-client = SarvamAI(
-    api_subscription_key=API_KEY
-) if API_KEY else None
+client = SarvamAI(api_subscription_key=API_KEY) if API_KEY else None
 
 
-# -------------------------------
-# LANGUAGE SUPPORT
-# -------------------------------
+# ---------------- LANGUAGE SUPPORT ----------------
 
 LANGUAGE_NAMES = {
     "hi-IN": "Hindi",
@@ -31,7 +28,7 @@ LANGUAGE_NAMES = {
     "kn-IN": "Kannada",
     "ml-IN": "Malayalam",
     "pa-IN": "Punjabi",
-    "or-IN": "Odia",
+    "od-IN": "Odia",
     "as-IN": "Assamese",
     "ur-IN": "Urdu",
     "ne-IN": "Nepali",
@@ -46,49 +43,90 @@ LANGUAGE_NAMES = {
     "mai-IN": "Maithili"
 }
 
+MAYURA_LANGUAGES = {
+    "hi-IN", "en-IN", "bn-IN", "ta-IN", "te-IN",
+    "mr-IN", "gu-IN", "kn-IN", "ml-IN", "pa-IN", "od-IN"
+}
 
-# -------------------------------
-# REQUEST MODELS
-# -------------------------------
+TTS_LANGUAGES = {
+    "hi-IN", "en-IN", "bn-IN", "gu-IN", "kn-IN",
+    "ml-IN", "mr-IN", "od-IN", "pa-IN", "ta-IN", "te-IN"
+}
+
+TERMINAL_STATUSES = {
+    "completed", "partially_completed", "failed", "rejected"
+}
+
+
+# ---------------- REQUEST MODELS ----------------
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=4000)
     language: str = "hi-IN"
 
 
 class TTSRequest(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=2500)
     language_code: str = "hi-IN"
 
 
-# -------------------------------
-# CHAT API
-# -------------------------------
+class TranslationRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+    source_language_code: str = "hi-IN"
+    target_language_code: str = "en-IN"
+
+
+# ---------------- HELPER ----------------
+
+def check_client():
+    if client is None:
+        raise HTTPException(
+            status_code=500,
+            detail="SARVAM_API_KEY is missing. Check your .env file."
+        )
+
+
+# ---------------- BASIC ROUTES ----------------
+
+@router.get("/")
+def api_status():
+    return {
+        "success": True,
+        "message": "ASHA Mitra AI API is running",
+        "sarvam_connected": client is not None
+    }
+
+
+@router.get("/health")
+def health():
+    return {
+        "success": True,
+        "status": "healthy",
+        "project": "ASHA Mitra AI"
+    }
+
+
+@router.get("/languages")
+def get_languages():
+    return {
+        "success": True,
+        "languages": LANGUAGE_NAMES
+    }
+
+
+# ---------------- 1. SARVAM CHAT ----------------
 
 @router.post("/chat")
 def chat(request: ChatRequest):
+    check_client()
 
-    if not client:
-        raise HTTPException(
-            status_code=500,
-            detail="Sarvam API key not configured."
-        )
-
-    message = request.message.strip()
-
-    if not message:
+    if request.language not in LANGUAGE_NAMES:
         raise HTTPException(
             status_code=400,
-            detail="Please enter your question."
+            detail="Unsupported language code"
         )
 
-    language = LANGUAGE_NAMES.get(request.language)
-
-    if not language:
-        raise HTTPException(
-            status_code=400,
-            detail="Unsupported language."
-        )
+    language_name = LANGUAGE_NAMES[request.language]
 
     try:
         result = client.chat.completions_v2(
@@ -97,20 +135,18 @@ def chat(request: ChatRequest):
                 {
                     "role": "system",
                     "content": (
-                        "You are ASHA Mitra AI, a safe multilingual "
-                        "community healthcare assistant in India. "
-                        f"Always respond in {language}. "
-                        "Use simple language suitable for ASHA workers. "
-                        "Provide reliable healthcare awareness information. "
+                        "You are ASHA Mitra AI, a healthcare awareness "
+                        "assistant supporting ASHA workers in India. "
+                        f"Respond in {language_name}. Use simple language. "
+                        "Provide general health education only. "
                         "Never diagnose diseases or prescribe medicines. "
-                        "For emergencies, recommend immediate professional "
-                        "medical assistance. Encourage users to follow "
-                        "official Indian health guidelines."
+                        "For emergencies, advise immediate professional "
+                        "medical help. Do not replace a qualified doctor."
                     )
                 },
                 {
                     "role": "user",
-                    "content": message
+                    "content": request.message
                 }
             ]
         )
@@ -119,53 +155,31 @@ def chat(request: ChatRequest):
 
         return {
             "success": True,
-            "response": answer or "Please try again.",
-            "language": request.language
+            "response": answer,
+            "language": request.language,
+            "model": "sarvam-105b-conversations"
         }
 
     except Exception as e:
-        print("Sarvam Chat Error:", str(e))
-        raise HTTPException(
-            status_code=502,
-            detail="AI service temporarily unavailable."
-        )
+        raise HTTPException(status_code=502, detail=str(e))
 
 
-# -------------------------------
-# SAARAS V4 - SPEECH TO TEXT
-# -------------------------------
+# ---------------- 2. SAARAS SPEECH TO TEXT ----------------
 
 @router.post("/speech-to-text")
 def speech_to_text(audio: UploadFile = File(...)):
+    check_client()
 
-    if not client:
-        raise HTTPException(
-            status_code=500,
-            detail="Sarvam API key missing."
-        )
-
-    if not audio.filename:
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload an audio file."
-        )
-
-    allowed = {
-        "audio/wav",
-        "audio/x-wav",
-        "audio/mpeg",
-        "audio/mp3",
-        "audio/webm",
-        "audio/ogg",
-        "audio/mp4",
-        "audio/flac",
-        "video/mp4"
+    allowed_types = {
+        "audio/wav", "audio/x-wav", "audio/mpeg",
+        "audio/mp3", "audio/webm", "audio/ogg",
+        "audio/mp4", "audio/flac", "video/mp4"
     }
 
-    if audio.content_type not in allowed:
+    if audio.content_type not in allowed_types:
         raise HTTPException(
             status_code=400,
-            detail="Unsupported audio format."
+            detail="Unsupported audio format. Upload WAV, MP3, WEBM or OGG."
         )
 
     try:
@@ -182,55 +196,29 @@ def speech_to_text(audio: UploadFile = File(...)):
         }
 
     except Exception as e:
-        print("Saaras Error:", str(e))
-        raise HTTPException(
-            status_code=502,
-            detail="Speech recognition failed."
-        )
+        raise HTTPException(status_code=502, detail=str(e))
 
     finally:
         audio.file.close()
 
 
-# -------------------------------
-# BULBUL V4 - TEXT TO SPEECH
-# -------------------------------
+# ---------------- 3. BULBUL TEXT TO SPEECH ----------------
 
 @router.post("/text-to-speech")
 def text_to_speech(request: TTSRequest):
+    check_client()
 
-    if not client:
-        raise HTTPException(
-            status_code=500,
-            detail="Sarvam API key missing."
-        )
-
-    text = request.text.strip()
-    language_code = request.language_code
-
-    if not text or len(text) > 2500:
+    if request.language_code not in TTS_LANGUAGES:
         raise HTTPException(
             status_code=400,
-            detail="Text must contain 1-2500 characters."
-        )
-
-    supported = {
-        "hi-IN", "en-IN", "bn-IN", "gu-IN",
-        "kn-IN", "ml-IN", "mr-IN", "od-IN",
-        "pa-IN", "ta-IN", "te-IN"
-    }
-
-    if language_code not in supported:
-        raise HTTPException(
-            status_code=400,
-            detail="Unsupported TTS language."
+            detail="This language is not supported by this TTS configuration."
         )
 
     try:
         result = client.text_to_speech.convert(
-            text=text,
+            text=request.text,
             model="bulbul:v4-flash",
-            language_code=language_code,
+            language_code=request.language_code,
             speaker="simran_en_customer"
         )
 
@@ -242,8 +230,175 @@ def text_to_speech(request: TTSRequest):
         }
 
     except Exception as e:
-        print("Bulbul Error:", str(e))
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+# ---------------- 4. MAYURA TRANSLATION ----------------
+
+@router.post("/translate")
+def translate_text(request: TranslationRequest):
+    check_client()
+
+    if request.source_language_code not in MAYURA_LANGUAGES:
         raise HTTPException(
-            status_code=502,
-            detail="Voice generation failed."
+            status_code=400,
+            detail="Unsupported Mayura source language."
         )
+
+    if request.target_language_code not in MAYURA_LANGUAGES:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported Mayura target language."
+        )
+
+    try:
+        result = client.text.translate(
+            input=request.text,
+            source_language_code=request.source_language_code,
+            target_language_code=request.target_language_code,
+            model="mayura:v1",
+            mode="modern-colloquial"
+        )
+
+        return {
+            "success": True,
+            "original_text": request.text,
+            "translated_text": result.translated_text,
+            "source_language": request.source_language_code,
+            "target_language": request.target_language_code,
+            "model": "mayura:v1"
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+# ---------------- 5. SARVAM VISION DOCUMENT PARSE ----------------
+
+@router.post("/vision/parse")
+def vision_parse(
+    document: UploadFile = File(...),
+    language: str = "hi-IN"
+):
+    check_client()
+
+    allowed_types = {
+        "application/pdf",
+        "image/jpeg",
+        "image/png"
+    }
+
+    if document.content_type not in allowed_types:
+        raise HTTPException(
+            status_code=400,
+            detail="Upload a PDF, JPG or PNG document."
+        )
+
+    if language not in LANGUAGE_NAMES:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid language code"
+        )
+
+    try:
+        content = document.file.read()
+
+        if not content:
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded file is empty"
+            )
+
+        if len(content) > 100 * 1024 * 1024:
+            raise HTTPException(
+                status_code=413,
+                detail="File size exceeds 100 MB"
+            )
+
+        file_stream = io.BytesIO(content)
+
+        job = client.doc_ai.parse(
+            file=[
+                (
+                    document.filename or "document",
+                    file_stream,
+                    document.content_type
+                )
+            ],
+            language=language,
+            output_format="md"
+        )
+
+        return {
+            "success": True,
+            "message": "Document submitted for Sarvam Vision processing.",
+            "job_id": job.job_id,
+            "job_status": job.status,
+            "model": "Sarvam Vision via Document AI"
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    finally:
+        document.file.close()
+
+
+# ---------------- 6. VISION JOB STATUS ----------------
+
+@router.get("/vision/status/{job_id}")
+def vision_status(job_id: str):
+    check_client()
+
+    try:
+        result = client.doc_ai.get_status(job_id=job_id)
+
+        return {
+            "success": True,
+            "job_id": job_id,
+            "status": result.status,
+            "details": jsonable_encoder(result)
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+# ---------------- 7. VISION ACTUAL DOCUMENT RESULT ----------------
+
+@router.get("/vision/result/{job_id}")
+def vision_result(job_id: str):
+    check_client()
+
+    try:
+        status = client.doc_ai.get_status(job_id=job_id)
+
+        if status.status not in TERMINAL_STATUSES:
+            return {
+                "success": False,
+                "job_id": job_id,
+                "status": status.status,
+                "message": "Document abhi process ho raha hai."
+            }
+
+        if status.status in {"failed", "rejected"}:
+            return {
+                "success": False,
+                "job_id": job_id,
+                "status": status.status,
+                "message": "Document processing was not successful.",
+                "details": jsonable_encoder(status)
+            }
+
+        result = client.doc_ai.get_results(job_id=job_id)
+
+        return {
+            "success": True,
+            "job_id": job_id,
+            "status": status.status,
+            "document_result": jsonable_encoder(result)
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e))
