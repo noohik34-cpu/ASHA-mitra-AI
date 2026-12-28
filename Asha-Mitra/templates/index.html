@@ -3,571 +3,650 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASHA Mitra AI | Healthcare Assistant</title>
-
+<title>ASHA Mitra AI | Smart Healthcare Workspace</title>
 <style>
-* {
-    box-sizing: border-box;
+:root{
+--green:#087f5b;--dark:#073f32;--mint:#e9f8f1;
+--bg:#f4f8f6;--white:#fff;--text:#19352d;
+--muted:#71847c;--border:#e2ece7;--red:#c0392b;
+--shadow:0 8px 28px rgba(20,70,50,.07)
 }
-
-body {
-    margin: 0;
-    padding: 20px;
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    color: #172554;
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{min-height:100vh}
+.sidebar{
+width:245px;background:var(--dark);color:white;padding:23px 15px;
+position:fixed;inset:0 auto 0 0;z-index:10;overflow-y:auto
 }
-
-.header {
-    background: linear-gradient(120deg,#064e9b,#1d4ed8);
-    color: white;
-    text-align: center;
-    padding: 28px 15px;
-    border-radius: 15px;
-    margin-bottom: 25px;
+.brand{font-size:23px;font-weight:800;padding:10px 12px 28px}
+.brand small{display:block;font-size:11px;color:#b8ded0;font-weight:400;margin-top:5px}
+.nav-label{font-size:11px;color:#9bc6b6;letter-spacing:1.5px;padding:12px}
+.nav button{
+width:100%;display:block;text-align:left;padding:13px;margin:4px 0;
+border:0;border-radius:10px;background:transparent;color:#d9eee6;font-size:14px
 }
-
-.header h1 {
-    margin: 0 0 10px;
+.nav button:hover,.nav button.active{background:#146b52;color:white}
+.sidebar-bottom{margin-top:35px;padding:14px;border:1px solid #397460;border-radius:12px;font-size:12px;line-height:1.7;color:#c9e6db}
+.main{margin-left:245px;padding:25px 32px 50px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.topbar h2{margin:0;font-size:23px}
+.topbar p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.status{background:#e0f6e9;color:#087747;padding:9px 14px;border-radius:30px;font-size:12px;font-weight:700}
+.hero{
+background:linear-gradient(115deg,#07533f,#0c9b70);color:white;
+border-radius:20px;padding:30px;display:flex;justify-content:space-between;
+align-items:center;gap:15px;box-shadow:var(--shadow)
 }
-
-.container {
-    max-width: 750px;
-    margin: auto;
+.hero h1{margin:0 0 10px;font-size:28px}
+.hero p{color:#d7f2e7;line-height:1.6;margin:0}
+.hero-icon{font-size:65px}
+.hero-tag{display:inline-block;margin-top:15px;background:#ffffff25;padding:8px 13px;border-radius:30px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.stat,.card,.feature{background:white;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.stat{padding:18px}
+.stat h3{font-size:25px;margin:9px 0 4px}
+.stat p{font-size:12px;color:var(--muted);margin:0}
+.stat-icon{font-size:23px}
+.section{display:none}
+.section.active{display:block}
+.section-heading{margin:25px 0 15px}
+.section-heading h2{font-size:21px;margin:0 0 5px}
+.section-heading p,.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.card{padding:22px;margin-bottom:18px}
+.card h3{margin:0 0 9px;font-size:17px}
+input,select,textarea{
+width:100%;border:1px solid #dce8e2;border-radius:10px;
+padding:12px;background:white;color:var(--text);margin:7px 0 14px;outline:none
 }
-
-.card {
-    background: white;
-    padding: 24px;
-    border-radius: 15px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 15px rgba(0,0,0,.07);
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #087f5b16}
+textarea{resize:vertical;min-height:95px}
+label{font-size:13px;font-weight:600}
+.btn{background:var(--green);color:white;border:0;padding:12px 17px;border-radius:10px;font-weight:700;font-size:13px}
+.btn:hover{background:var(--dark)}
+.btn-light{background:var(--mint);color:var(--dark)}
+.btn-danger{background:var(--red);color:white}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature{padding:19px}
+.feature span{font-size:27px}
+.feature h3{font-size:15px;margin:10px 0 6px}
+.feature p{font-size:12px;color:var(--muted);line-height:1.6}
+.chat-box{height:340px;overflow-y:auto;background:#f6faf8;border:1px solid var(--border);padding:14px;border-radius:12px;margin:15px 0}
+.message{padding:12px 14px;border-radius:12px;margin:9px 0;max-width:90%;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#e5f4ec;margin-right:auto}
+.user{background:#dcebe8;margin-left:auto}
+.chat-input{display:flex;gap:10px}
+.chat-input input{margin:0}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.quick button{border:1px solid #cde5d8;color:var(--dark);background:var(--mint);padding:9px 12px;border-radius:25px;font-size:12px}
+.result{background:#f2f8f5;border-radius:10px;padding:14px;margin-top:14px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.result pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.table-wrap table{border-collapse:collapse;width:100%;background:white}
+.table-wrap th,.table-wrap td{border:1px solid #cde0d6;padding:9px 12px;text-align:left;vertical-align:top}
+.table-wrap th{background:var(--mint)}
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.reminder{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;border-bottom:1px solid var(--border);font-size:13px}
+.emergency{background:#fff4f1;border:1px solid #ffd5cd}
+.emergency-number{font-size:38px;color:var(--red);font-weight:800;margin:12px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 0}
+#notice{position:fixed;bottom:20px;right:20px;background:#153f32;color:white;padding:13px 18px;border-radius:10px;display:none;z-index:30;max-width:320px;font-size:13px}
+.mobile-menu{display:none}
+@media(max-width:900px){
+.sidebar{width:210px}.main{margin-left:210px;padding:20px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.feature-grid{grid-template-columns:repeat(2,1fr)}
 }
-
-label {
-    display: block;
-    font-weight: bold;
-    margin: 15px 0 8px;
-}
-
-select, textarea, input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
-    font-size: 16px;
-}
-
-textarea {
-    min-height: 100px;
-    resize: vertical;
-}
-
-button {
-    border: none;
-    border-radius: 9px;
-    padding: 14px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    width: 100%;
-    margin-top: 12px;
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.primary {
-    background: #047857;
-    color: white;
-}
-
-.secondary {
-    background: #075985;
-    color: white;
-}
-
-.danger {
-    background: #dc2626;
-    color: white;
-}
-
-.clear {
-    background: #e2e8f0;
-    color: #1e293b;
-}
-
-.mic {
-    display: block;
-    margin: 25px auto 12px;
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: #047857;
-    color: white;
-    font-size: 38px;
-}
-
-.mic.listening {
-    background: #dc2626;
-    animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-    50% { transform: scale(1.08); }
-}
-
-.status {
-    text-align: center;
-    color: #475569;
-    margin: 15px 0;
-    min-height: 24px;
-}
-
-.message {
-    background: #f1f5f9;
-    padding: 16px;
-    border-radius: 10px;
-    margin: 12px 0;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    line-height: 1.7;
-}
-
-#conversation {
-    display: none;
-}
-
-.safety {
-    border-left: 4px solid #f59e0b;
-    background: #fffbeb;
-    padding: 15px;
-    border-radius: 8px;
-    line-height: 1.6;
-    color: #78350f;
-}
-
-.footer {
-    text-align: center;
-    color: #64748b;
-    padding: 20px;
-    font-size: 13px;
-}
-
-@media(max-width:600px) {
-    body { padding: 10px; }
-    .card { padding: 17px; }
+@media(max-width:650px){
+.sidebar{display:none}.sidebar.open{display:block;width:250px}
+.main{margin-left:0;padding:15px}.mobile-menu{display:inline-block}
+.hero{padding:21px}.hero h1{font-size:22px}.hero-icon{font-size:40px}
+.grid-two,.feature-grid{grid-template-columns:1fr}
+.chat-input{flex-wrap:wrap}.chat-input input{width:100%}
+.topbar h2{font-size:18px}
 }
 </style>
 </head>
-
 <body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">🌿 ASHA Mitra AI<small>Healthcare Companion</small></div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" onclick="showSection('home',this)">🏠 Dashboard</button>
+  <button onclick="showSection('chat',this)">🤖 AI Assistant</button>
+  <button onclick="showSection('scanner',this)">📄 Health Scanner</button>
+  <button onclick="showSection('voice',this)">🎙️ Voice Assistant</button>
+  <button onclick="showSection('translation',this)">🌐 Translation</button>
+  <button onclick="showSection('reminders',this)">⏰ Reminders</button>
+  <button onclick="showSection('activity',this)">📊 Activity</button>
+  <button onclick="showSection('emergency',this)">🚨 Emergency Help</button>
+ </nav>
+ <div class="sidebar-bottom">💚 Supporting India's frontline health workers.<br>Designed for awareness and assistance.</div>
+</aside>
 
-<header class="header">
-    <h1>🌿 ASHA Mitra AI</h1>
-    <p>Your Multilingual Healthcare Field Assistant</p>
+<main class="main">
+<header class="topbar">
+ <div>
+  <button class="btn mobile-menu" onclick="toggleMenu()">☰</button>
+  <h2 id="pageTitle">Dashboard Overview</h2>
+  <p>Your smart multilingual healthcare workspace.</p>
+ </div>
+ <div class="status" id="backendStatus">● Checking server...</div>
 </header>
 
-<div class="container">
+<section class="section active" id="home">
+ <div class="hero">
+  <div>
+   <h1>Namaste, ASHA Worker! 🙏</h1>
+   <p>Your smart multilingual healthcare companion.<br>Helping you support healthier communities.</p>
+   <span class="hero-tag">✨ Powered by Sarvam AI</span>
+  </div>
+  <div class="hero-icon">🌿</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="stat-icon">🌐</div><h3>23</h3><p>Indian Languages</p></div>
+  <div class="stat"><div class="stat-icon">🤖</div><h3>AI</h3><p>Healthcare Assistant</p></div>
+  <div class="stat"><div class="stat-icon">🎙️</div><h3>Voice</h3><p>Speech Support</p></div>
+  <div class="stat"><div class="stat-icon">📄</div><h3>Smart</h3><p>Document Scanner</p></div>
+ </div>
+ <div class="section-heading"><h2>Explore Your Tools</h2><p>Choose a service to get started.</p></div>
+ <div class="feature-grid">
+  <div class="feature"><span>🤖</span><h3>AI Health Assistant</h3><p>Ask general health awareness questions.</p><button class="btn btn-light" onclick="showSection('chat')">Open Assistant →</button></div>
+  <div class="feature"><span>📄</span><h3>Document Scanner</h3><p>Extract text from health documents.</p><button class="btn btn-light" onclick="showSection('scanner')">Scan Document →</button></div>
+  <div class="feature"><span>🎙️</span><h3>Voice Conversation</h3><p>Speak and listen in supported languages.</p><button class="btn btn-light" onclick="showSection('voice')">Open Voice →</button></div>
+  <div class="feature"><span>🌐</span><h3>Translation</h3><p>Translate health awareness messages.</p><button class="btn btn-light" onclick="showSection('translation')">Translate →</button></div>
+  <div class="feature"><span>⏰</span><h3>Reminders</h3><p>Organise medicine and vaccination follow-ups.</p><button class="btn btn-light" onclick="showSection('reminders')">View Reminders →</button></div>
+  <div class="feature"><span>🚨</span><h3>Emergency Help</h3><p>Find emergency contact guidance.</p><button class="btn btn-light" onclick="showSection('emergency')">Get Help →</button></div>
+ </div>
+</section>
 
-    <!-- LANGUAGE SELECTION -->
+<section class="section" id="chat">
+ <div class="section-heading"><h2>🤖 AI Healthcare Assistant</h2><p>Ask about maternal health, child nutrition, vaccination and health awareness.</p></div>
+ <div class="card">
+  <label>Choose language</label>
+  <select id="chatLanguage"><option value="hi-IN">Hindi</option><option value="en-IN">English</option></select>
+  <div class="chat-box" id="chatBox" aria-live="polite">
+   <div class="message bot">Namaste! 🙏 I am ASHA Mitra AI. Ask me about maternal health, child nutrition, vaccination and general health awareness.</div>
+  </div>
+  <div class="chat-input">
+   <input id="chatInput" placeholder="Type your healthcare question..." onkeydown="if(event.key==='Enter')sendMessage()">
+   <button class="btn" id="sendBtn" onclick="sendMessage()">Send ➤</button>
+  </div>
+  <button class="btn btn-light" style="margin-top:10px" onclick="speakLastReply()">🔊 Listen to last answer</button>
+  <p class="muted" id="chatVoiceStatus"></p>
+  <audio id="chatAudio" controls hidden style="width:100%"></audio>
+  <div class="quick">
+   <button onclick="quickAsk('Explain maternal health awareness.')">🤰 Maternal Health</button>
+   <button onclick="quickAsk('Explain child nutrition awareness.')">🥗 Child Nutrition</button>
+   <button onclick="quickAsk('Explain vaccination awareness.')">💉 Vaccination</button>
+   <button onclick="quickAsk('Explain anaemia prevention awareness.')">🩸 Anaemia</button>
+  </div>
+ </div>
+</section>
 
-    <section class="card">
+<section class="section" id="scanner">
+ <div class="section-heading"><h2>📄 Health Document Scanner</h2><p>Extract text from authorised health documents using Sarvam Vision.</p></div>
+ <div class="card">
+  <h3>Upload Document</h3>
+  <p class="muted">Supported formats: PDF (max 20 pages), JPG, PNG. Only process documents you are authorised to use.</p>
+  <label>Document language</label>
+  <select id="documentLanguage"><option value="hi-IN">Hindi</option><option value="en-IN">English</option></select>
+  <input type="file" id="documentFile" accept=".pdf,.jpg,.jpeg,.png">
+  <button class="btn" id="scanBtn" onclick="scanDocument()">Scan Document →</button>
+  <div class="result" id="scanResult">📄 Your extracted report will appear here.</div>
+ </div>
+</section>
 
-        <h2>👋 Welcome, ASHA Worker!</h2>
+<section class="section" id="voice">
+ <div class="section-heading"><h2>🎙️ Voice Conversation</h2><p>Use Saaras speech recognition and Bulbul voice generation.</p></div>
+ <div class="grid-two">
+  <div class="card">
+   <h3>🎤 Saaras Speech-to-Text</h3>
+   <p class="muted">Record your question (max 30 seconds).</p>
+   <label>Speaking language</label>
+   <select id="sttLanguage"><option value="unknown">Auto detect</option></select>
+   <button class="btn" id="recordBtn" onclick="recordVoice()">Start Recording</button>
+   <p class="muted" id="recordStatus">Recording not started.</p>
+   <textarea id="transcript" placeholder="Your transcript will appear here..."></textarea>
+   <button class="btn btn-light" onclick="askTranscript()">Ask AI with this text</button>
+  </div>
+  <div class="card">
+   <h3>🔊 Bulbul Text-to-Speech</h3>
+   <p class="muted">Convert written information into audio.</p>
+   <textarea id="ttsText" maxlength="2500" placeholder="Enter text to convert into speech..."></textarea>
+   <label>Voice language</label>
+   <select id="ttsLanguage"><option value="hi-IN">Hindi</option><option value="en-IN">English</option></select>
+   <button class="btn" onclick="generateVoice()">Generate Voice 🔊</button>
+   <p class="muted" id="ttsStatus"></p>
+   <audio id="audioPlayer" controls style="width:100%;margin-top:12px"></audio>
+  </div>
+ </div>
+</section>
 
-        <p>Speak naturally in your preferred Indian language.</p>
+<section class="section" id="translation">
+ <div class="section-heading"><h2>🌐 Language Translation</h2><p>Translate health awareness messages using Mayura.</p></div>
+ <div class="card">
+  <label>Source language</label>
+  <select id="sourceLanguage"><option value="hi-IN">Hindi</option><option value="en-IN">English</option></select>
+  <label>Target language</label>
+  <select id="targetLanguage"><option value="hi-IN">Hindi</option><option value="en-IN">English</option></select>
+  <textarea id="translateText" maxlength="2000" placeholder="Enter text to translate..."></textarea>
+  <button class="btn" onclick="translateMessage()">Translate →</button>
+  <div class="result" id="translationResult">Translation will appear here.</div>
+ </div>
+</section>
 
-        <label for="language">🌐 Select Your Language</label>
+<section class="section" id="reminders">
+ <div class="section-heading"><h2>⏰ Medicine & Vaccination Reminders</h2><p>Organise important follow-ups on this device.</p></div>
+ <div class="card">
+  <h3>Create a Reminder</h3>
+  <label>Reminder title</label>
+  <input id="reminderTitle" placeholder="e.g. Vaccination follow-up">
+  <label>Date and time</label>
+  <input type="datetime-local" id="reminderDate">
+  <button class="btn" onclick="saveReminder()">Save Reminder</button>
+  <h3 style="margin-top:25px">Saved Reminders</h3>
+  <div id="reminderList" class="result">No reminders saved yet.</div>
+  <p class="muted">Reminders are stored in this browser on this device. Alerts appear only while this page is open. For important follow-ups, also set a phone alarm.</p>
+ </div>
+</section>
 
-        <select id="language">
-            <option value="hi-IN">Hindi (हिन्दी)</option>
-            <option value="en-IN">English</option>
-            <option value="bn-IN">Bengali (বাংলা)</option>
-            <option value="te-IN">Telugu (తెలుగు)</option>
-            <option value="mr-IN">Marathi (मराठी)</option>
-            <option value="ta-IN">Tamil (தமிழ்)</option>
-            <option value="gu-IN">Gujarati (ગુજરાતી)</option>
-            <option value="ur-IN">Urdu (اردو)</option>
-            <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
-            <option value="or-IN">Odia (ଓଡ଼ିଆ)</option>
-            <option value="ml-IN">Malayalam (മലയാളം)</option>
-            <option value="pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
-            <option value="as-IN">Assamese (অসমীয়া)</option>
-            <option value="ks-IN">Kashmiri (कॉशुर)</option>
-            <option value="kok-IN">Konkani</option>
-            <option value="mni-IN">Manipuri (মৈতৈলোন্)</option>
-            <option value="ne-IN">Nepali</option>
-            <option value="sa-IN">Sanskrit (संस्कृतम्)</option>
-            <option value="sd-IN">Sindhi</option>
-            <option value="brx-IN">Bodo</option>
-            <option value="doi-IN">Dogri</option>
-            <option value="sat-IN">Santali</option>
-            <option value="mai-IN">Maithili</option>
-        </select>
+<section class="section" id="activity">
+ <div class="section-heading"><h2>📊 ASHA Worker Activity Dashboard</h2><p>Activity overview stored on this device.</p></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-icon">💬</div><h3 id="chatCount">0</h3><p>Questions asked</p></div>
+  <div class="stat"><div class="stat-icon">⏰</div><h3 id="reminderCount">0</h3><p>Saved reminders</p></div>
+  <div class="stat"><div class="stat-icon">📄</div><h3 id="scanCount">0</h3><p>Documents scanned</p></div>
+  <div class="stat"><div class="stat-icon">🌐</div><h3 id="translationCount">0</h3><p>Translations</p></div>
+ </div>
+ <div class="card">
+  <h3>Recent Activity</h3>
+  <div id="activityList" class="result">No activity recorded yet.</div>
+  <button class="btn btn-light" onclick="clearActivity()">Clear Activity History</button>
+ </div>
+</section>
 
-        <button class="mic" id="micButton"
-                onclick="startListening()">
-            🎙️
-        </button>
+<section class="section" id="emergency">
+ <div class="section-heading"><h2>🚨 Emergency Help</h2><p>Important emergency guidance for India.</p></div>
+ <div class="card emergency">
+  <h3>India Emergency Response Support</h3>
+  <p class="muted">For immediate emergencies, contact the official emergency response service.</p>
+  <div class="emergency-number">112</div>
+  <a class="btn btn-danger" href="tel:112" style="display:inline-block;text-decoration:none">Call Emergency Number 112</a>
+  <div class="btn-row" style="margin-top:12px">
+   <a class="btn btn-danger" href="tel:108" style="text-decoration:none">🚑 108 Ambulance</a>
+   <a class="btn btn-light" href="tel:102" style="text-decoration:none">🤰 102 Mother and child transport</a>
+   <a class="btn btn-light" href="tel:1098" style="text-decoration:none">🧒 1098 Child helpline</a>
+  </div>
+  <p class="muted">102 and 108 services differ by state.</p>
+  <p class="muted">Call only when emergency assistance is needed. If possible, share your location and describe the emergency clearly.</p>
+ </div>
+ <div class="card">
+  <h3>Important Safety Guidance</h3>
+  <ul class="muted">
+   <li>For severe breathing difficulty, unconsciousness or serious bleeding, seek emergency medical help immediately.</li>
+   <li>Do not delay professional care while using an AI assistant.</li>
+   <li>Do not give medicines based only on AI-generated information.</li>
+   <li>Follow guidance from qualified healthcare professionals and local health authorities.</li>
+  </ul>
+ </div>
+</section>
 
-        <div class="status" id="voiceStatus">
-            Press the microphone to start.
-        </div>
-
-        <button class="danger"
-                onclick="stopListening()">
-            Stop Listening
-        </button>
-
-    </section>
-
-    <!-- CHAT -->
-
-    <section class="card">
-
-        <h2>💬 Talk to ASHA Mitra</h2>
-
-        <label for="question">Or type your message</label>
-
-        <textarea id="question"
-            placeholder="Type your healthcare question..."></textarea>
-
-        <button class="primary"
-                id="sendButton"
-                onclick="sendMessage()">
-            Send Message ➤
-        </button>
-
-    </section>
-
-    <!-- CONVERSATION -->
-
-    <section class="card" id="conversation">
-
-        <h2>📝 Conversation</h2>
-
-        <b>You said:</b>
-
-        <div class="message" id="userMessage"></div>
-
-        <b>ASHA Mitra replied:</b>
-
-        <div class="message" id="latestResponse"></div>
-
-        <button class="secondary"
-                onclick="speakResponse()">
-            🔊 Speak Response
-        </button>
-
-        <button class="danger"
-                onclick="stopSpeech()">
-            ⏹ Stop Voice
-        </button>
-
-        <button class="clear"
-                onclick="clearConversation()">
-            Clear Conversation
-        </button>
-
-    </section>
-
-    <!-- SAFETY -->
-
-    <section class="card">
-
-        <h3>❤️ Healthcare Safety</h3>
-
-        <div class="safety">
-            ASHA Mitra provides healthcare information and
-            field-work assistance. It does not replace doctors
-            or emergency medical services.
-
-            For serious symptoms or emergencies, seek immediate
-            professional medical assistance.
-        </div>
-
-    </section>
-
+<footer>🌿 ASHA Mitra AI | Built to support frontline healthcare workers | Powered by Sarvam AI</footer>
+</main>
 </div>
-
-<footer class="footer">
-    ASHA Mitra AI | Multilingual Healthcare Assistant
-</footer>
+<div id="notice"></div>
 
 <script>
+const titles={
+home:"Dashboard Overview",chat:"AI Healthcare Assistant",
+scanner:"Health Document Scanner",voice:"Voice Assistant",
+translation:"Language Translation",reminders:"Medicine & Vaccination Reminders",
+activity:"ASHA Worker Activity",emergency:"Emergency Help"
+};
 
-// LANGUAGE SETTINGS
-
-const language = document.getElementById("language");
-
-let currentAudio = null;
-let recognition = null;
-
-const supportedTTS = [
-    "hi-IN", "en-IN", "bn-IN", "te-IN",
-    "mr-IN", "ta-IN", "gu-IN", "kn-IN",
-    "ml-IN", "pa-IN", "od-IN"
-];
-
-// MICROPHONE
-
-function startListening() {
-
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-        alert("Speech recognition is not supported. Please use Chrome.");
-        return;
-    }
-
-    stopListening();
-
-    recognition = new SpeechRecognition();
-
-    recognition.lang = language.value;
-    recognition.continuous = false;
-    recognition.interimResults = false;
-
-    const mic = document.getElementById("micButton");
-    const status = document.getElementById("voiceStatus");
-
-    recognition.onstart = function() {
-        mic.classList.add("listening");
-        status.innerText = "🎙️ Listening... Speak now!";
-    };
-
-    recognition.onresult = function(event) {
-
-        const transcript =
-            event.results[0][0].transcript;
-
-        document.getElementById("question").value =
-            transcript;
-
-        status.innerText = "Voice captured successfully.";
-
-        sendMessage();
-    };
-
-    recognition.onerror = function(event) {
-        status.innerText =
-            "Microphone error: " + event.error;
-        mic.classList.remove("listening");
-    };
-
-    recognition.onend = function() {
-        mic.classList.remove("listening");
-        if (status.innerText.includes("Listening")) {
-            status.innerText = "Microphone stopped.";
-        }
-    };
-
-    recognition.start();
+function showSection(id,button){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ else{
+  document.querySelectorAll(".nav button").forEach(b=>{
+   if(b.getAttribute("onclick")?.includes("'"+id+"'"))b.classList.add("active");
+  });
+ }
+ document.getElementById("pageTitle").textContent=titles[id]||"ASHA Mitra AI";
+ document.getElementById("sidebar").classList.remove("open");
+ if(id==="activity")renderActivity();
+ if(id==="reminders")renderReminders();
 }
-
-function stopListening() {
-    if (recognition) {
-        recognition.stop();
-        recognition = null;
-    }
-
-    document.getElementById("micButton")
-        .classList.remove("listening");
+function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
+document.addEventListener("click",e=>{
+ if(!e.target.closest("#sidebar")&&!e.target.closest(".mobile-menu"))
+  document.getElementById("sidebar").classList.remove("open");
+});
+async function readJson(r){
+ let d={};
+ try{d=await r.json()}catch(e){}
+ if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"Request failed ("+r.status+")");
+ return d;
 }
-
-// SEND CHAT MESSAGE
-
-async function sendMessage() {
-
-    const input = document.getElementById("question");
-    const text = input.value.trim();
-
-    if (!text) {
-        alert("Please enter your question.");
-        return;
-    }
-
-    const button = document.getElementById("sendButton");
-
-    button.disabled = true;
-    button.innerText = "Processing...";
-
-    stopSpeech();
-
-    document.getElementById("conversation").style.display = "block";
-    document.getElementById("userMessage").innerText = text;
-    document.getElementById("latestResponse").innerText =
-        "ASHA Mitra is preparing your response...";
-
-    try {
-
-        const response = await fetch("/api/chat", {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                message: text,
-                language: language.value
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(
-                "Chat API error: " + response.status +
-                " " + await response.text()
-            );
-        }
-
-        const result = await response.json();
-
-        const answer =
-            result.response ||
-            result.answer ||
-            result.reply;
-
-        if (!answer) {
-            throw new Error("Backend returned no response text.");
-        }
-
-        document.getElementById("latestResponse")
-            .innerText = answer;
-
-        input.value = "";
-
-    } catch(error) {
-
-        console.error(error);
-
-        document.getElementById("latestResponse")
-            .innerText =
-            "Unable to connect to ASHA Mitra. " +
-            error.message;
-
-    } finally {
-
-        button.disabled = false;
-        button.innerText = "Send Message ➤";
-    }
+let voiceCodes=new Set(["hi-IN","en-IN"]);
+async function loadLanguages(){
+ try{
+  const d=await readJson(await fetch("/api/languages"));
+  voiceCodes=new Set(d.languages.filter(l=>l.voice).map(l=>l.code));
+  const fill=(id,list,selected,auto)=>{
+   const s=document.getElementById(id);s.replaceChildren();
+   if(auto)s.add(new Option("Auto detect","unknown"));
+   list.forEach(l=>s.add(new Option(l.name,l.code)));
+   s.value=selected;
+  };
+  fill("chatLanguage",d.languages,"hi-IN");
+  fill("documentLanguage",d.languages,"hi-IN");
+  fill("sourceLanguage",d.languages,"hi-IN");
+  fill("targetLanguage",d.languages,"en-IN");
+  fill("sttLanguage",d.languages,"unknown",true);
+  fill("ttsLanguage",d.languages.filter(l=>l.voice),"hi-IN");
+ }catch(e){notice("Could not load languages: "+e.message)}
 }
-
-// SARVAM AI TEXT TO SPEECH
-
-async function speakResponse() {
-
-    const text = document.getElementById(
-        "latestResponse"
-    ).innerText;
-
-    if (!text.trim() ||
-        text.includes("Unable to connect") ||
-        text.includes("preparing your response")) {
-        alert("No response available to speak.");
-        return;
-    }
-
-    stopSpeech();
-
-    if (supportedTTS.includes(language.value)) {
-
-        try {
-
-            const response = await fetch("/api/tts", {
-
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    text: text,
-                    language: language.value
-                })
-            });
-
-            if (!response.ok) {
-                throw new Error(await response.text());
-            }
-
-            const audioBlob = await response.blob();
-
-            const audioURL = URL.createObjectURL(audioBlob);
-
-            currentAudio = new Audio(audioURL);
-
-            currentAudio.onended = function() {
-                URL.revokeObjectURL(audioURL);
-                currentAudio = null;
-            };
-
-            currentAudio.onerror = function() {
-                URL.revokeObjectURL(audioURL);
-                currentAudio = null;
-                alert("Audio playback failed.");
-            };
-
-            await currentAudio.play();
-
-            return;
-
-        } catch(error) {
-            console.error("Sarvam TTS:", error);
-        }
-    }
-
-    // BROWSER FALLBACK
-
-    if (!window.speechSynthesis) {
-        alert("Voice playback is not supported in this browser.");
-        return;
-    }
-
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    utterance.lang = language.value;
-
-    window.speechSynthesis.speak(utterance);
+function notice(message){
+ const n=document.getElementById("notice");
+ n.textContent=message;n.style.display="block";
+ setTimeout(()=>n.style.display="none",3500);
 }
-
-// STOP VOICE
-
-function stopSpeech() {
-
-    if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-        currentAudio = null;
-    }
-
-    if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-    }
+async function checkBackend(){
+ try{
+  const r=await fetch("/api/health");
+  if(!r.ok)throw new Error();
+  const d=await r.json();
+  document.getElementById("backendStatus").textContent=d.sarvam_configured?"● Backend Online":"● API key missing";
+ }catch(e){
+  document.getElementById("backendStatus").textContent="● Backend Offline";
+ }
 }
-
-// CLEAR CONVERSATION
-
-function clearConversation() {
-
-    stopSpeech();
-
-    document.getElementById("question").value = "";
-
-    document.getElementById("userMessage").innerText = "";
-
-    document.getElementById("latestResponse").innerText = "";
-
-    document.getElementById("conversation").style.display = "none";
+function getStore(key,defaultValue=[]){
+ try{return JSON.parse(localStorage.getItem(key))||defaultValue}
+ catch(e){return defaultValue}
 }
-
+function setStore(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function logActivity(message){
+ const items=getStore("ashaActivity");
+ items.unshift({message,time:new Date().toLocaleString()});
+ setStore("ashaActivity",items.slice(0,50));
+}
+function increment(key){
+ localStorage.setItem(key,String(Number(localStorage.getItem(key)||0)+1));
+}
+function addMessage(text,type){
+ const box=document.getElementById("chatBox");
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ box.appendChild(div);box.scrollTop=box.scrollHeight;
+}
+let chatHistory=[],lastReply="",lastReplyLanguage="hi-IN";
+async function sendMessage(){
+ const input=document.getElementById("chatInput");
+ const btn=document.getElementById("sendBtn");
+ if(btn.disabled)return;
+ const message=input.value.trim().slice(0,4000);
+ if(!message){notice("Please enter a question first.");return}
+ const language=document.getElementById("chatLanguage").value;
+ addMessage(message,"user");input.value="";
+ btn.disabled=true;btn.textContent="Thinking...";
+ try{
+  const d=await readJson(await fetch("/api/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message,language,history:chatHistory})
+  }));
+  const reply=d.reply||"No response received.";
+  addMessage(reply,"bot");
+  if(d.reply){
+   lastReply=d.reply;lastReplyLanguage=language;
+   chatHistory=chatHistory.concat(
+    {role:"user",content:message},{role:"assistant",content:d.reply.slice(0,8000)}).slice(-6);
+  }
+  increment("ashaChatCount");logActivity("AI assistant question");
+ }catch(e){addMessage("Error: "+e.message,"bot")}
+ finally{btn.disabled=false;btn.textContent="Send ➤"}
+}
+function quickAsk(text){
+ document.getElementById("chatInput").value=text;
+ showSection("chat");
+ sendMessage();
+}
+async function scanDocument(){
+ const fileInput=document.getElementById("documentFile");
+ const result=document.getElementById("scanResult");
+ const btn=document.getElementById("scanBtn");
+ if(!fileInput.files.length){notice("Please select a document.");return}
+ const file=fileInput.files[0];
+ if(!["application/pdf","image/jpeg","image/png"].includes(file.type)){
+  result.textContent="Only PDF, JPG and PNG files are supported.";return;
+ }
+ if(file.size>100*1024*1024){result.textContent="File is larger than 100 MB.";return}
+ btn.disabled=true;btn.textContent="Uploading...";
+ result.textContent="⏳ Uploading document to Sarvam Vision...";
+ try{
+  const language=document.getElementById("documentLanguage").value;
+  const form=new FormData();form.append("document",file);
+  const data=await readJson(await fetch("/api/vision/parse?language="+encodeURIComponent(language),{method:"POST",body:form}));
+  const jobId=encodeURIComponent(data.job_id);
+  let completed=false;
+  for(let i=0;i<90;i++){
+   await new Promise(resolve=>setTimeout(resolve,2000));
+   const sd=await readJson(await fetch("/api/vision/status/"+jobId));
+   result.textContent="⏳ Processing... Status: "+sd.status;
+   if(sd.status==="completed"||sd.status==="partially_completed"){completed=true;break}
+   if(sd.status==="failed"||sd.status==="rejected")throw new Error("Document processing failed.");
+  }
+  if(!completed)throw new Error("Processing is taking longer. Please try again.");
+  const rd=await readJson(await fetch("/api/vision/result/"+jobId));
+  if(!rd.success)throw new Error(rd.message||"Could not retrieve report");
+  displayReport(rd.extracted_text,file.name,rd.status);
+  increment("ashaScanCount");logActivity("Document scanned: "+file.name);
+ }catch(e){result.textContent="❌ Scanner error: "+e.message}
+ finally{btn.disabled=false;btn.textContent="Scan Document →"}
+}
+// Sarvam tables ko HTML mein bhejta hai. Sirf cell ka text copy hota hai (innerHTML nahi), isliye safe hai.
+function renderDocumentText(box,text){
+ text.split(/(<table[\s\S]*?<\/table>)/i).forEach(part=>{
+  if(!part.trim())return;
+  if(!/^<table/i.test(part)){
+   const pre=document.createElement("pre");pre.textContent=part.trim();box.appendChild(pre);return;
+  }
+  const source=new DOMParser().parseFromString(part,"text/html");
+  const table=document.createElement("table");
+  source.querySelectorAll("tr").forEach(tr=>{
+   const row=table.insertRow();
+   Array.from(tr.children).forEach(cell=>{
+    const el=document.createElement(cell.tagName==="TH"?"th":"td");
+    el.textContent=cell.textContent.trim();
+    el.colSpan=cell.colSpan||1;el.rowSpan=cell.rowSpan||1;
+    row.appendChild(el);
+   });
+  });
+  const wrap=document.createElement("div");wrap.className="table-wrap";
+  wrap.appendChild(table);box.appendChild(wrap);
+ });
+}
+function displayReport(text,fileName,status){
+ const box=document.getElementById("scanResult");
+ box.replaceChildren();
+ const add=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;box.appendChild(el)};
+ add("h3","✅ Document processed");
+ add("p","File: "+fileName+" | Status: "+status);
+ renderDocumentText(box,text||"No readable text was found in this document.");
+ add("p","⚠️ Check the text against the original. It is not a medical diagnosis. Please consult a qualified healthcare professional.");
+}
+let mediaRecorder=null,recordedChunks=[],recordTimer=null,startingMic=false;
+async function recordVoice(){
+ const btn=document.getElementById("recordBtn");
+ const status=document.getElementById("recordStatus");
+ if(mediaRecorder&&mediaRecorder.state==="recording"){mediaRecorder.stop();return}
+ if(startingMic)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+  status.textContent="Recording needs a modern browser on https or localhost.";return;
+ }
+ startingMic=true;
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recordedChunks=[];
+  const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported(t));
+  mediaRecorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+  mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};
+  mediaRecorder.onstop=async()=>{
+   clearTimeout(recordTimer);
+   btn.textContent="Start Recording";
+   stream.getTracks().forEach(t=>t.stop());
+   status.textContent="⏳ Sending audio to Saaras...";
+   const type=(mediaRecorder.mimeType||"audio/webm").split(";")[0];
+   const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
+   const form=new FormData();
+   form.append("audio",new Blob(recordedChunks,{type}),"recording."+ext);
+   const language=document.getElementById("sttLanguage").value;
+   try{
+    const d=await readJson(await fetch("/api/speech-to-text?language="+encodeURIComponent(language),{method:"POST",body:form}));
+    document.getElementById("transcript").value=d.transcript||"";
+    status.textContent=d.transcript?"✅ Transcription completed":"No speech detected. Please try again.";
+    logActivity("Voice transcription completed");
+   }catch(e){status.textContent="❌ "+e.message}
+  };
+  mediaRecorder.start();btn.textContent="Stop Recording";
+  recordTimer=setTimeout(()=>{if(mediaRecorder.state==="recording")mediaRecorder.stop()},29000);
+  status.textContent="🔴 Recording... stops automatically before 30 seconds.";
+ }catch(e){status.textContent="Microphone error: "+e.message}
+ finally{startingMic=false}
+}
+function askTranscript(){
+ const text=document.getElementById("transcript").value.trim();
+ if(!text){notice("Record or enter some speech first.");return}
+ document.getElementById("chatInput").value=text;
+ showSection("chat");sendMessage();
+}
+async function playSpeech(text,language,player,status){
+ status.textContent="⏳ Generating audio...";
+ try{
+  const d=await readJson(await fetch("/api/text-to-speech",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({text:text.slice(0,2500),language_code:language})
+  }));
+  const bytes=Uint8Array.from(atob(d.audio_base64),c=>c.charCodeAt(0));
+  const url=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));
+  if(player.dataset.url)URL.revokeObjectURL(player.dataset.url);
+  player.src=url;player.dataset.url=url;player.hidden=false;
+  status.textContent=text.length>2500?"✅ Audio ready (first 2500 characters only).":"✅ Audio ready.";
+  logActivity("Text-to-speech generated");
+  player.play().catch(()=>{status.textContent="✅ Audio ready. Press play."});
+ }catch(e){status.textContent="❌ "+e.message}
+}
+function generateVoice(){
+ const text=document.getElementById("ttsText").value.trim();
+ const status=document.getElementById("ttsStatus");
+ if(!text){status.textContent="Please enter text first.";return}
+ playSpeech(text,document.getElementById("ttsLanguage").value,document.getElementById("audioPlayer"),status);
+}
+function speakLastReply(){
+ const status=document.getElementById("chatVoiceStatus");
+ if(!lastReply){status.textContent="Ask a question first.";return}
+ if(!voiceCodes.has(lastReplyLanguage)){status.textContent="Voice is not available for this language yet.";return}
+ playSpeech(lastReply,lastReplyLanguage,document.getElementById("chatAudio"),status);
+}
+async function translateMessage(){
+ const text=document.getElementById("translateText").value.trim();
+ const source=document.getElementById("sourceLanguage").value;
+ const target=document.getElementById("targetLanguage").value;
+ const result=document.getElementById("translationResult");
+ if(!text){result.textContent="Please enter text to translate.";return}
+ result.textContent="⏳ Translating...";
+ try{
+  const r=await fetch("/api/translate",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({text,source_language_code:source,target_language_code:target})
+  });
+  const d=await readJson(r);
+  result.textContent=d.translated_text||"No translation returned.";
+  increment("ashaTranslationCount");logActivity("Text translated");
+ }catch(e){result.textContent="❌ "+e.message}
+}
+function saveReminder(){
+ const title=document.getElementById("reminderTitle").value.trim();
+ const date=document.getElementById("reminderDate").value;
+ if(!title||!date){notice("Please enter reminder title and date.");return}
+ const items=getStore("ashaReminders");
+ items.push({id:Date.now(),title,date});
+ setStore("ashaReminders",items);
+ document.getElementById("reminderTitle").value="";
+ document.getElementById("reminderDate").value="";
+ logActivity("Reminder created: "+title);renderReminders();renderActivity();
+ if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();
+ notice("Reminder saved successfully!");
+}
+function renderReminders(){
+ const box=document.getElementById("reminderList");
+ const items=getStore("ashaReminders");
+ box.replaceChildren();
+ if(!items.length){box.textContent="No reminders saved yet.";return}
+ items.sort((a,b)=>new Date(a.date)-new Date(b.date));
+ items.forEach(item=>{
+  const row=document.createElement("div");row.className="reminder";
+  const info=document.createElement("div");
+  const strong=document.createElement("strong");strong.textContent=item.title;
+  const date=document.createElement("div");date.textContent=new Date(item.date).toLocaleString();
+  info.append(strong,date);
+  const del=document.createElement("button");del.className="btn btn-danger";del.textContent="Delete";
+  del.onclick=()=>deleteReminder(item.id);
+  row.append(info,del);box.appendChild(row);
+ });
+}
+function deleteReminder(id){
+ setStore("ashaReminders",getStore("ashaReminders").filter(x=>x.id!==id));
+ renderReminders();renderActivity();
+}
+function renderActivity(){
+ document.getElementById("chatCount").textContent=localStorage.getItem("ashaChatCount")||0;
+ document.getElementById("reminderCount").textContent=getStore("ashaReminders").length;
+ document.getElementById("scanCount").textContent=localStorage.getItem("ashaScanCount")||0;
+ document.getElementById("translationCount").textContent=localStorage.getItem("ashaTranslationCount")||0;
+ const box=document.getElementById("activityList");
+ const items=getStore("ashaActivity");
+ box.replaceChildren();
+ if(!items.length){box.textContent="No activity recorded yet.";return}
+ items.forEach(item=>{
+  const row=document.createElement("div");row.className="reminder";
+  const name=document.createElement("span");name.textContent="📌 "+item.message;
+  const time=document.createElement("small");time.textContent=item.time;
+  row.append(name,time);box.appendChild(row);
+ });
+}
+function clearActivity(){
+ if(!confirm("Clear activity history?"))return;
+ setStore("ashaActivity",[]);
+ renderActivity();
+}
+function checkDueReminders(){
+ const items=getStore("ashaReminders");
+ let changed=false;
+ items.forEach(item=>{
+  if(item.alerted||new Date(item.date)>new Date())return;
+  item.alerted=true;changed=true;
+  notice("⏰ Reminder due: "+item.title);
+  if("Notification" in window&&Notification.permission==="granted"){
+   try{new Notification("ASHA Mitra reminder",{body:item.title})}catch(e){}
+  }
+ });
+ if(changed)setStore("ashaReminders",items);
+}
+loadLanguages();
+checkBackend();
+checkDueReminders();
+setInterval(checkDueReminders,30000);
+renderReminders();
+renderActivity();
 </script>
-
 </body>
 </html>
