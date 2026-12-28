@@ -1,98 +1,186 @@
-ASHA Mitra AI 🇮🇳
+# 🌿 ASHA Mitra AI
+### Multilingual AI Healthcare Companion for ASHA Workers
 
-A Multilingual AI Healthcare Assistant for ASHA Workers
+ASHA Mitra AI is a multilingual healthcare assistance platform designed to support India's frontline ASHA (Accredited Social Health Activist) workers.
 
-ASHA Mitra AI is an AI-powered healthcare awareness assistant designed to support ASHA workers in India. It helps make basic health information more accessible through multilingual chat, voice interaction, translation, and document understanding.
+The project uses Sarvam AI's Indian-language AI technologies to improve healthcare awareness, communication, document processing and follow-up management.
 
-🚀 Day 3 Progress – Sarvam AI Integration
+## 🎯 Problem Statement
 
-On Day 3, we worked on expanding the backend capabilities of ASHA Mitra AI using Sarvam AI services.
+ASHA workers play an important role in connecting communities with healthcare services. Language barriers, difficulty understanding health documents and managing follow-ups can make their work challenging.
 
-✅ Features Implemented
+ASHA Mitra AI aims to provide accessible AI-powered tools in Indian languages to support their everyday activities.
 
-1. Sarvam AI Chat
+## ✨ Key Features
 
-- Integrated Sarvam Chat API.
-- Provides healthcare awareness responses.
-- Supports language-based responses.
-- Designed for simple and easy-to-understand communication.
+1. **AI Healthcare Assistant**
+   - Answers general healthcare awareness questions.
+   - Supports multilingual communication.
+   - Covers maternal health, child nutrition, vaccination and anaemia awareness.
 
-2. Saaras Speech-to-Text
+2. **Health Document Scanner**
+   - Upload PDF, JPG and PNG documents.
+   - Extracts readable information using Sarvam Vision / Document AI.
 
-- Integrated Saaras v4.
-- Converts uploaded audio into text.
-- Tested Hindi audio transcription successfully.
+3. **Voice Assistant**
+   - Converts speech into text.
+   - Converts written responses into audio.
+   - Supports Indian languages through Sarvam speech technologies.
 
-3. Bulbul Text-to-Speech
+4. **Language Translation**
+   - Translates healthcare awareness messages.
+   - Helps communicate information across language barriers.
 
-- Integrated Bulbul v4 Flash.
-- Converts text into speech.
-- Successfully tested the API and received audio output.
+5. **Medicine & Vaccination Reminders**
+   - Create and save follow-up reminders.
+   - Organise important dates on the user's device.
 
-4. Mayura Translation
+6. **ASHA Worker Activity Dashboard**
+   - Displays activity counts.
+   - Tracks questions, scans, translations and saved reminders locally.
 
-- Added a multilingual translation endpoint.
-- Integrated Mayura v1.
-- Supports translation between configured Indian languages.
+7. **Emergency Help**
+   - Provides quick access to India's emergency response number 112.
 
-5. Sarvam Vision – Document AI
+## 🤖 Sarvam AI Products & Models Used
 
-- Added document upload and parsing endpoint.
-- Supports PDF, JPG and PNG uploads.
-- Added document processing status endpoint.
-- Added document result retrieval endpoint.
-- Successfully tested document processing through Swagger UI.
-- Received a completed response with extracted document content.
+ASHA Mitra AI integrates the following Sarvam AI products:
 
-🛠️ Technology Stack
+| Sarvam Product / Model | Purpose in ASHA Mitra AI |
+|---|---|
+| Sarvam Chat Completions – `sarvam-105b-conversations` | Multilingual healthcare awareness assistant |
+| Saaras – `saaras:v4` | Speech-to-text |
+| Bulbul – `bulbul:v4-flash` | Text-to-speech |
+| Mayura – `mayura:v1` | Indian language translation |
+| Sarvam Vision / Document AI | Healthcare document text extraction |
 
-- Python
-- FastAPI
-- Sarvam AI
-- Sarvam Chat
-- Saaras v4
-- Bulbul v4 Flash
-- Mayura v1
-- Sarvam Document AI
-- HTML, CSS and JavaScript
-- Swagger UI
+These products help make the platform more accessible to users communicating in Indian languages.
 
-🧪 API Endpoints
+## 🛠️ Technology Stack
 
-Method| Endpoint| Purpose
-GET| "/api/health"| Health check
-GET| "/api/languages"| Supported languages
-POST| "/api/chat"| AI healthcare chat
-POST| "/api/speech-to-text"| Audio transcription
-POST| "/api/text-to-speech"| Text-to-speech
-POST| "/api/translate"| Language translation
-POST| "/api/vision/parse"| Upload and parse documents
-GET| "/api/vision/status/{job_id}"| Check document processing status
-GET| "/api/vision/result/{job_id}"| Retrieve processed document results
+- **Backend:** Python, FastAPI
+- **AI Integration:** Sarvam AI APIs and SDK
+- **Frontend:** HTML, CSS, JavaScript
+- **Speech Processing:** Sarvam Saaras and Bulbul
+- **Translation:** Sarvam Mayura
+- **Document Processing:** Sarvam Vision / Document AI
+- **Local Data Storage:** Browser Local Storage
+- **Deployment:** Render
+- **Version Control:** GitHub
 
-📸 Day 3 Testing
+## 📁 Project Structure
 
-The following backend features were tested using FastAPI Swagger UI:
+```text
+Asha-Mitra/
+├── app/
+│   ├── main.py
+│   └── api/
+│       └── routes.py
+├── templates/
+│   └── index.html
+├── static/
+├── requirements.txt
+├── README.md
+├── .gitignore
+└── .env
+```
 
-- Chat API response
-- Speech-to-text transcription
-- Text-to-speech audio generation
-- Document upload and processing
-- Document job status
-- Document result retrieval
+## 🚀 Installation and Local Setup
 
-🔐 Security
+### 1. Clone the repository
 
-- API keys are stored in environment variables.
-- The ".env" file is excluded from GitHub.
-- No API keys should be shared publicly.
+```bash
+git clone https://github.com/noohik34-cpu/ASHA-mitra-AI.git
+cd ASHA-mitra-AI/Asha-Mitra
+```
 
-🩺 Healthcare Safety
+### 2. Create a virtual environment
 
-ASHA Mitra AI provides general healthcare awareness and educational information. It does not diagnose diseases or prescribe medicines. Users should consult qualified healthcare professionals for medical decisions and urgent medical assistance.
+```bash
+python -m venv .venv
+```
 
-🎯 Project Vision
+Activate it on Windows:
 
-Our vision is to empower ASHA workers with accessible, multilingual AI tools that can support healthcare awareness and communication in communities across India.
+```bash
+.venv\Scripts\activate
+```
 
-Built with ❤️ for the Sarvam AI Year-End Hackathon.
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure API key
+
+Create a `.env` file in the project root:
+
+```env
+SARVAM_API_KEY=your_sarvam_api_key_here
+```
+
+Replace the placeholder with your actual Sarvam AI API key.
+
+**Important:** Never upload `.env` or expose your API key publicly.
+
+### 5. Run the application
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Open the dashboard:
+
+http://127.0.0.1:8000/
+
+API documentation:
+
+http://127.0.0.1:8000/docs
+
+Health check:
+
+http://127.0.0.1:8000/api/health
+
+## ☁️ Deployment on Render
+
+**Build Command:**
+
+```bash
+pip install -r requirements.txt
+```
+
+**Start Command:**
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+Configure the following environment variable in Render:
+
+```text
+SARVAM_API_KEY = your_sarvam_api_key
+```
+
+Set the Root Directory to `Asha-Mitra` if that is where your `requirements.txt` is located.
+
+## 🔐 Healthcare Safety & Privacy
+
+- This application is designed for healthcare awareness and assistance.
+- It does not provide medical diagnosis or prescribe medicines.
+- Users should consult qualified healthcare professionals for medical decisions.
+- Only upload documents that you are authorised to process.
+- Avoid storing or sharing unnecessary personal health information.
+- For immediate emergencies in India, call **112**.
+
+## 🌱 Project Vision
+
+Our vision is to support India's frontline healthcare workers with accessible, multilingual AI technology.
+
+ASHA Mitra AI aims to reduce language barriers, simplify health information access and make everyday healthcare support more organised.
+
+## 👩‍💻 Built With
+
+**Sarvam AI | Python | FastAPI | HTML | CSS | JavaScript**
+
+Developed as an AI-powered healthcare assistance project for India's ASHA workers.
